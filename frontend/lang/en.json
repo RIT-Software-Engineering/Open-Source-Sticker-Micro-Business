@@ -64,6 +64,10 @@
             "addTag": "Add tag",
             "tagDesc": "Type a tag and press Enter. Add as many as you like.",
             "badTagLength": "Tags must be shorter than $000000 characters"
+        },
+        "loading": {
+            "stickers": "Loading stickers",
+            "categories": "Loading categories"
         }
     },
     "library": {

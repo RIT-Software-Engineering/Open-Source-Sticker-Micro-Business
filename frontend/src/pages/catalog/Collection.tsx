@@ -1,6 +1,6 @@
 import "./Collection.css";
 import { useMemo, type ReactElement } from "react";
-import type { ICategory } from "../../modules/data/Collection";
+import type { ICategory } from "../../modules/data/Category";
 import type { ISticker } from "../../modules/data/Sticker";
 import { useColors } from "../../modules/Colors";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -27,7 +27,7 @@ export default function Collection({collection, stickers: allStickers, disallowE
     const text = useText();
     const colors = useColors();
 
-    const ownedStickers = useMemo(() => allStickers.filter(sticker => collection.stickers.has(sticker.id)), [collection, allStickers]);
+    const ownedStickers = useMemo(() => allStickers.filter(sticker => collection.stickers.includes(sticker.id)), [collection, allStickers]);
 
     return <div className="library-section-container">
         <div className="library-section-header" style={{backgroundColor: colors.primaryPalatte.Light(colors.primaryPalatte.Light())}}>

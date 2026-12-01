@@ -1,9 +1,9 @@
-import type { ISticker } from "../data/Sticker";
+import { GetExampleSticker, type ISticker } from "../data/Sticker";
 import { LazyResponse } from "../Utility";
 import { ServerCore, type IServerCoreProps } from "./Core";
 
 /**
- * Manage stickers by id
+ * Manage a single sticker by id
  */
 export class ServerStickersById extends ServerCore {
     constructor(core: IServerCoreProps) {
@@ -15,22 +15,7 @@ export class ServerStickersById extends ServerCore {
      */
     public async Get(id: number): Promise<ISticker | null> {
         console.warn("GET /stickers/<id> is unimplemented");
-        return LazyResponse({
-            "id": id,
-            "name": "My sticker",
-            "description": "An example sticker",
-            "designPath": "./sticker-library/stickers/mySticker.svg",
-            "physicalWidth": 3.5,
-            "physicalHeight": 2,
-            "borderThickness": 0.125,
-            "tags": [
-                {
-                    "id": 7,
-                    "name": "animals"
-                }
-            ],
-            displayed: true
-        });
+        return LazyResponse(GetExampleSticker({id}));
     }
 
     /**
@@ -56,8 +41,12 @@ export class ServerStickersById extends ServerCore {
  * Manage stickers
  */
 export class ServerStickers extends ServerCore {
+    public readonly byId: ServerStickersById;
+
     constructor(core: IServerCoreProps) {
         super(core);
+
+        this.byId = new ServerStickersById(core);
     }
 
     /**
@@ -66,23 +55,6 @@ export class ServerStickers extends ServerCore {
      */
     public async Get(): Promise<ISticker[] | null> {
         console.warn("GET /stickers is unimplemented");
-        return LazyResponse([
-            {
-                "id": 123,
-                "name": "My sticker",
-                "description": "An example sticker",
-                "designPath": "./sticker-library/stickers/mySticker.svg",
-                "physicalWidth": 3.5,
-                "physicalHeight": 2,
-                "borderThickness": 0.125,
-                "tags": [
-                    {
-                        "id": 7,
-                        "name": "animals"
-                    }
-                ],
-                displayed: true
-            }
-        ]);
+        return LazyResponse([0, 1, 2, 3, 4, 5].map(id => GetExampleSticker({id})));
     }
 }

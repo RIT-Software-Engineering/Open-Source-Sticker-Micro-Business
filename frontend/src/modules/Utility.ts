@@ -1,9 +1,9 @@
-import { useReducer, useRef, type Ref } from "react";
-import type { Callback, StateRef } from "../Types";
+import { useReducer, type Ref } from "react";
+import type { StateRef } from "../Types";
 
 /**
  * Wrapped on-demand rerenders  
- * Noe that this is a stub, implement tracing if it's needed
+ * Note that this is a stub, implement tracing if it's needed
  * @param name The name of the rerenderer
  * @returns A rerenderer, pass why you are calling it
  */
