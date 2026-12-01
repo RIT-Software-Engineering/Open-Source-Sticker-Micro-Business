@@ -76,6 +76,7 @@ docker compose up --build
 - `--build` rebuilds the images so they include your latest code. Docker compiles the backend for you inside a container.
 - The **first** build takes several minutes while Docker downloads Java, Node.js, MySQL and all libraries. Later builds are much faster because Docker caches (reuses) those downloads.
 - Wait until the logs stop scrolling. The database needs up to ~30 seconds to become healthy before the backend starts.
+- On the database's first startup, Docker runs `backend/init_tables.sql` to create the tables. The script does not rerun for an existing database volume.
 - Open http://localhost:8080. You should see **Hello Docker World**.
 - Open http://localhost:5173. You should see the React starter page.
 
@@ -93,9 +94,13 @@ docker compose up --build
 **Useful backend commands** (run inside `sticker-business/`):
 | Git Bash / macOS / Linux | PowerShell | What it does |
 |---|---|---|
-| `./mvnw test` | `.\mvnw.cmd test` | Runs the tests. They use a temporary in-memory database (H2), so Docker is not needed. |
+| `./mvnw test` | `.\mvnw.cmd test` | Runs the tests against H2 by default; Docker is not needed. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` to run them against MySQL instead. |
+| `./mvnw -Dtest=StickerBusinessApplicationTests#contextLoads test` | `.\mvnw.cmd -Dtest=StickerBusinessApplicationTests#contextLoads test` | Runs only the Spring context test. |
+| `./mvnw -Dtest=StickerBusinessApplicationTests#dataSchemaValidates test` | `.\mvnw.cmd -Dtest=StickerBusinessApplicationTests#dataSchemaValidates test` | Runs only the standalone Hibernate schema-validation test. |
 | `./mvnw spotless:apply` | `.\mvnw.cmd spotless:apply` | Auto-formats your Java code to the team style. Run it before committing. |
 | `./mvnw clean verify` | `.\mvnw.cmd clean verify` | Full check: compiles, runs the tests and the format check. Look for `BUILD SUCCESS`. |
+
+The standalone schema-validation test uses H2 by default. To run both tests against MySQL, start the database with `docker compose up -d database`, then set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` for Spring, and set matching `HIBERNATE_TEST_JDBC_URL`, `HIBERNATE_TEST_JDBC_USERNAME`, `HIBERNATE_TEST_JDBC_PASSWORD`, and `HIBERNATE_TEST_JDBC_DRIVER=com.mysql.cj.jdbc.Driver` for the standalone Hibernate factory. Also set `SPRING_JPA_HIBERNATE_DDL_AUTO=validate`. The database initializes from `backend/init_tables.sql` only when its volume is first created.
 
 **Useful frontend commands** (run inside `frontend/`, needs Node.js):
 | Command | What it does |
