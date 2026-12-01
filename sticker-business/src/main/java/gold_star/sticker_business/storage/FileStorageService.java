@@ -6,23 +6,27 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
 
 @Service
 public class FileStorageService {
 
   private static final String SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  private static final String SVG_CONTENT_TYPE = "image/svg+xml";
+  private static final int MAX_SVG_ELEMENTS = 10_000;
+  private static final int MAX_SVG_DEPTH = 100;
+
+  // <animate> and <set> can change an href to "javascript:..." after the file loads.
+  private static final Set<String> DISALLOWED_ELEMENTS =
+      Set.of("script", "foreignobject", "style", "animate", "set");
 
   private final Path stickerDirectory;
 
@@ -47,6 +51,10 @@ public class FileStorageService {
       throw new IllegalArgumentException("Only SVG files are currently supported.");
     }
 
+    if (!SVG_CONTENT_TYPE.equalsIgnoreCase(file.getContentType())) {
+      throw new IllegalArgumentException("File must have the SVG content type.");
+    }
+
     validateSvg(file);
 
     String storedFilename = UUID.randomUUID() + ".svg";
@@ -61,35 +69,84 @@ public class FileStorageService {
     return "stickers/" + storedFilename;
   }
 
-  private void validateSvg(MultipartFile file) {
-    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-    factory.setNamespaceAware(true);
-
-    try {
-      factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-      factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-
-      Document document;
-      try (InputStream inputStream = file.getInputStream()) {
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        builder.setErrorHandler(new DefaultHandler());
-        document = builder.parse(inputStream);
+  private static void validateSvg(MultipartFile file) {
+    try (InputStream inputStream = file.getInputStream()) {
+      XMLStreamReader reader = newSecureXmlInputFactory().createXMLStreamReader(inputStream);
+      try {
+        validateDocument(reader);
+      } finally {
+        reader.close();
       }
-
-      Element root = document.getDocumentElement();
-      if (!"svg".equals(root.getLocalName()) || !SVG_NAMESPACE.equals(root.getNamespaceURI())) {
-        throw new IllegalArgumentException("Uploaded file is not a valid SVG.");
-      }
-      // server/parser setup issue
-    } catch (ParserConfigurationException exception) {
-      throw new IllegalStateException("Could not initialize the SVG parser.", exception);
-      // bad svg file
-    } catch (SAXException exception) {
+    } catch (XMLStreamException exception) {
       throw new IllegalArgumentException("Uploaded file is not a valid SVG.", exception);
     } catch (IOException exception) {
       throw new UncheckedIOException("Could not read the uploaded SVG.", exception);
+    }
+  }
+
+  private static XMLInputFactory newSecureXmlInputFactory() {
+    XMLInputFactory factory = XMLInputFactory.newInstance();
+    factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+    factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+    factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, true);
+    return factory;
+  }
+
+  private static void validateDocument(XMLStreamReader reader) throws XMLStreamException {
+    int depth = 0;
+    int elementCount = 0;
+
+    while (reader.hasNext()) {
+      switch (reader.next()) {
+        case XMLStreamConstants.START_ELEMENT -> {
+          depth++;
+          elementCount++;
+
+          if (elementCount == 1
+              && (!"svg".equals(reader.getLocalName())
+                  || !SVG_NAMESPACE.equals(reader.getNamespaceURI()))) {
+            throw new IllegalArgumentException("Uploaded file is not a valid SVG.");
+          }
+          if (depth > MAX_SVG_DEPTH) {
+            throw new IllegalArgumentException("SVG is nested too deeply.");
+          }
+          if (elementCount > MAX_SVG_ELEMENTS) {
+            throw new IllegalArgumentException("SVG has too many elements.");
+          }
+
+          validateElement(reader);
+        }
+        case XMLStreamConstants.END_ELEMENT -> depth--;
+        case XMLStreamConstants.DTD ->
+            throw new IllegalArgumentException("SVG must not contain a DOCTYPE.");
+
+        // e.g. <?xml-stylesheet href="..."?>, which can load external CSS.
+        case XMLStreamConstants.PROCESSING_INSTRUCTION ->
+            throw new IllegalArgumentException("SVG contains a processing instruction.");
+        default -> {}
+      }
+    }
+  }
+
+  private static void validateElement(XMLStreamReader reader) {
+    String elementName = reader.getLocalName().toLowerCase(Locale.ROOT);
+    if (DISALLOWED_ELEMENTS.contains(elementName)) {
+      throw new IllegalArgumentException(
+          "SVG contains a disallowed <" + elementName + "> element.");
+    }
+
+    for (int index = 0; index < reader.getAttributeCount(); index++) {
+      String attributeName = reader.getAttributeLocalName(index).toLowerCase(Locale.ROOT);
+
+      if (attributeName.startsWith("on")) {
+        throw new IllegalArgumentException(
+            "SVG contains an event handler attribute (" + attributeName + ").");
+      }
+
+      String value = reader.getAttributeValue(index).trim();
+      if ("href".equals(attributeName) && !value.isEmpty() && !value.startsWith("#")) {
+        throw new IllegalArgumentException("SVG contains an external resource reference.");
+      }
     }
   }
 }
