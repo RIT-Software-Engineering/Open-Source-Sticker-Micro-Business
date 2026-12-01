@@ -1,11 +1,11 @@
 /**
- * Represents a collection
+ * Represents a category
  */
-export type ICollection = {
-    /** The id of the collection */
+export type ICategory = {
+    /** The id of the category */
     id: number;
-    /** The name of the collection */
+    /** The name of the category */
     name: string;
-    /** THe members of the collection */
+    /** THe members of the category */
     stickers: Set<number>;
 }

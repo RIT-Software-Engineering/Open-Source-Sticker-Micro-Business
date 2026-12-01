@@ -1,5 +1,5 @@
-import { useReducer, type Ref } from "react";
-import type { StateRef } from "../Types";
+import { useReducer, useRef, type Ref } from "react";
+import type { Callback, StateRef } from "../Types";
 
 /**
  * Wrapped on-demand rerenders  
@@ -65,4 +65,17 @@ const fileTypes = [
  */
 export function IsValidImageType(file: File) {
     return fileTypes.includes(file.type);
+}
+
+/**
+ * For testing potentially unlinked server struts  
+ * It's much safer to have the test data lazy during design so you can avoid assumptions
+ * @param data The data to respond with
+ * @param [timeout=500] How long to wait
+ * @returns Resolves to the data after a length of time
+ */
+export function LazyResponse<T>(data: T, timeout: number = 500): Promise<T> {
+    return new Promise(resolve => {
+        setTimeout(() => resolve(data), timeout);
+    });
 }

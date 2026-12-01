@@ -3,17 +3,17 @@ import { useCallback, type ReactElement } from "react";
 import useText, { GetPlural, TemplateText } from "../../modules/Text";
 import { useColors } from "../../modules/Colors";
 import StagedItemCard from "./StagedItemCard";
-import type IStagedItem from "../../modules/data/StagedItem";
 import type { StateRef } from "../../Types";
 import Button from "../../components/control/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import type { IStickerItem } from "../../modules/data/Sticker";
 
 export interface IStagingAreaProps {
     /** The staged items */
-    staged: IStagedItem[];
+    staged: IStickerItem[];
     /** Set the staged items */
-    setStaged: StateRef<IStagedItem[]>;
+    setStaged: StateRef<IStickerItem[]>;
 }
 
 /**

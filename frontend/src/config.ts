@@ -1,6 +1,7 @@
 import type { DeepReadonly } from "./modules/Types";
 
 const config = {
+    remote: "http://localhost:8080/v1", // The server path
     shop: {
         maxShortDescriptionLength: 100  // The maximum description length that can be shown without truncation on a sticker card
     },

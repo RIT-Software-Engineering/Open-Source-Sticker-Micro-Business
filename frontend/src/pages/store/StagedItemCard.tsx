@@ -1,16 +1,16 @@
 import "./StagedItemCard.css";
 import { useCallback, useEffect, useRef, type ReactElement } from "react";
-import type IStagedItem from "../../modules/data/StagedItem";
 import { useColors } from "../../modules/Colors";
 import Button from "../../components/control/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import Input, { type IInputRef } from "../../components/control/Input";
 import type { StateRef } from "../../Types";
+import type { IStickerItem } from "../../modules/data/Sticker";
 
 export interface IStagedItemCardProps {
     /** The item that is staged */
-    item: IStagedItem;
+    item: IStickerItem;
     /** What to do when the item quantity is updated */
     onUpdateItemQuantity: (id: number, quantity: number) => unknown;
     /** WHat to do when the item is removed */

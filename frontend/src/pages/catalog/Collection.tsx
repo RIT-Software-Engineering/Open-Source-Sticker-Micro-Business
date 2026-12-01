@@ -1,6 +1,6 @@
 import "./Collection.css";
 import { useMemo, type ReactElement } from "react";
-import type { ICollection } from "../../modules/data/Collection";
+import type { ICategory } from "../../modules/data/Collection";
 import type { ISticker } from "../../modules/data/Sticker";
 import { useColors } from "../../modules/Colors";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,7 +11,7 @@ import StickerCard from "./StickerCard";
 
 export interface ICollectionProps {
     /** The collection to display */
-    collection   : ICollection;
+    collection   : ICategory;
     /** All of the stickers in the library */
     stickers     : ISticker[];
     /** Should the user not be allowed to edit this collection (all stickers) */

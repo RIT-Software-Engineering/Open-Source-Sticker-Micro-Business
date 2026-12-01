@@ -3,13 +3,15 @@ import type { ITag } from "./Tag";
 
 type IStickerBase = {
     /** The name of the sticker */
-    name          : string;
+    name           : string;
     /** A description of the sticker */
-    description   : string;
+    description    : string;
     /** The width of the sticker */
-    physicalWidth : number;
+    physicalWidth  : number;
     /** The height of the sticker */
-    physicalHeight: number;
+    physicalHeight : number;
+    /** The border thickness of the sticker */
+    borderThickness: number;
 }
 
 /**
@@ -32,15 +34,30 @@ export type ISticker = {
     designPath    : string;
     /** Tags for the sticker */
     tags          : ITag[];
+    /** Is the sticker visible? */
+    displayed     : boolean;
 } & IStickerBase;
+
+/**
+ * Represents a sticker instance
+ */
+export interface IStickerItem {
+    /** The id of the instance (remote) */
+    // id            : number;
+    /** How many stickers */
+    quantity      : number;
+    /** The actual sticker */
+    sticker       : ISticker;
+}
 
 /**
  * Get an example sticker  
  * Testing utility
  * 
- * @param [id=-1] The id of the sticker, defaults to -1 (ie. invalid)
+ * @param [base={}] Fill data
  */
-export function GetExampleSticker(id: number = -1): ISticker {
+export function GetExampleSticker(base: Partial<Readonly<ISticker>> = {}): ISticker {
+    const id = base.id ?? -1;
     return {
         id,
         designPath: "https://dev.w3.org/SVG/tools/svgweb/samples/svg-files/" + RandomPick(["penrose-tiling", "python", "alphachannel", "caution", "compass", "couch"]) + ".svg",
@@ -48,7 +65,10 @@ export function GetExampleSticker(id: number = -1): ISticker {
         description: "This is an example sticker!",
         physicalHeight: Math.random() * 10,
         physicalWidth: Math.random() * 10,
-        tags: []
+        tags: [],
+        borderThickness: Math.random() * 10,
+        displayed: true,
+        ...base
     };
 }
 
@@ -64,6 +84,7 @@ export function GetEmptySticker(): ILocalSticker {
         description: "",
         physicalHeight: 0,
         physicalWidth: 0,
+        borderThickness: 0,
         tags: []
     };
 }

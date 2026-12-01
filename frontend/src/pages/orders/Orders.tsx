@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import OrderCard from "./OrderCard";
 import Temp from "../../components/display/Temp";
-import type { IOrder } from "../../modules/data/Orders";
 import Header from "../../components/display/Header";
+import { GetExampleOrder, type IOrder } from "../../modules/data/Order";
 
 /** The size (height) of order cards */
 const CARD_SIZE = 25;
@@ -13,7 +13,7 @@ const CARD_SIZE = 25;
  * TODO
  */
 export default function Orders(): ReactElement {
-    const orders: IOrder[] = [0, 1, 2].map(id => ({id}));
+    const orders: IOrder[] = [0, 1, 2].map(id => GetExampleOrder({id}));
 
     return <div style={{display: "flex", flexDirection: "column", flex: 1, padding: 15}}>
         <div style={{display: "flex", flexDirection: "row", flex: 1}}>

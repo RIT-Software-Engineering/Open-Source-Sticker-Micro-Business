@@ -1,9 +1,8 @@
 import { useCallback, useState, type ReactElement } from "react";
 import Catalog from "../catalog/Catalog";
 import useText from "../../modules/Text";
-import { type ISticker } from "../../modules/data/Sticker";
+import { type ISticker, type IStickerItem } from "../../modules/data/Sticker";
 import StagingArea from "./StagingArea";
-import type IStagedItem from "../../modules/data/StagedItem";
 
 /**
  * The store page  
@@ -13,7 +12,7 @@ export default function Store(): ReactElement {
     const text = useText();
 
     /** The staged items (STUBBED) */
-    const [staged, setStaged] = useState<IStagedItem[]>([]);
+    const [staged, setStaged] = useState<IStickerItem[]>([]);
 
     /**
      * What to do when a sticker is added

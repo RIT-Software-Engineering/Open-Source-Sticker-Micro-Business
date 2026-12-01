@@ -1,0 +1,7 @@
+.loading-fallback {
+    display: flex;
+    flex: 1;
+    text-align: center;
+    align-self: center;
+    justify-self: center;
+}

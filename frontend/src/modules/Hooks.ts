@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import useConfig from "../config";
 import { useRerender } from "./Utility";
-import type { StateRef } from "../Types";
+import type { Callback, StateRef } from "../Types";
 
 /**
  * Use if the application should be assumed to be on a mobile or mobile-ish device
@@ -58,4 +58,19 @@ export function useDifference(state: Record<string, unknown>): string[] {
     lazy.current = state;
 
     return diff;
+}
+
+/**
+ * Use some async data when it is ready
+ * @param getter How to get the data
+ * @param deft The value to serve before the data is loaded
+ * @param deps When to reload the call
+ * @returns The data
+ */
+export function useAsync<T>(getter: Callback<Promise<T>>, deft: T | undefined = undefined, deps: unknown[] = []): T | undefined {
+    const [state, setState] = useState<T | undefined>(deft);
+
+    useEffect(() => {getter().then(setState)}, deps);
+
+    return state;
 }
