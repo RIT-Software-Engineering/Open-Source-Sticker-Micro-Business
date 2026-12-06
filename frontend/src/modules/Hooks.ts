@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import useConfig from "../config";
 import { useRerender } from "./Utility";
 import type { Callback, StateRef } from "../Types";
@@ -60,6 +60,11 @@ export function useDifference(state: Record<string, unknown>): string[] {
     return diff;
 }
 
+export type AsyncRefObject<T> = {
+    current: T | undefined;
+    Reset: Callback;
+}
+
 /**
  * Use some async data when it is ready
  * @param getter How to get the data
@@ -67,10 +72,14 @@ export function useDifference(state: Record<string, unknown>): string[] {
  * @param deps When to reload the call
  * @returns The data
  */
-export function useAsync<T>(getter: Callback<Promise<T>>, deft: T | undefined = undefined, deps: unknown[] = []): T | undefined {
+export function useAsync<T>(getter: Callback<Promise<T>>, deft: T | undefined = undefined, deps: unknown[] = []): AsyncRefObject<T> {
+    const [internal, reset] = useReducer(_ => Math.random(), 0);
     const [state, setState] = useState<T | undefined>(deft);
 
-    useEffect(() => {getter().then(setState)}, deps);
+    useEffect(() => {getter().then(setState)}, [...deps, internal]);
 
-    return state;
+    return {
+        current: state,
+        Reset: reset
+    };
 }

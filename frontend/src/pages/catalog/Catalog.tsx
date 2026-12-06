@@ -1,5 +1,5 @@
 import "./catalog.css";
-import { useCallback, useReducer, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useReducer, useState, type ReactElement } from "react";
 import { type ILocalSticker, type ISticker } from "../../modules/data/Sticker";
 import { useColors } from "../../modules/Colors";
 import Button from "../../components/control/Button";
@@ -35,20 +35,46 @@ function Contents({live, onAddSticker}: ICatalogContentsProps): ReactElement {
 
     const text = useText();
 
-    return stickers != null
+    /**
+     * How to edit a sticker (note that both of these are using directive resets when they should be local-first/dep resets TODO)
+     */
+    const OnEditSticker = useCallback(async (data: ISticker) => {
+        await server.stickers.byId.Put(data.id, data);
+        stickers.Reset();
+    }, []);
+
+    /**
+     * How to delete a sticker (note that both of these are using directive resets when they should be local-first/dep resets TODO)
+     */
+    const OnDeleteSticker = useCallback(async (data: ISticker) => {
+        await server.stickers.byId.Delete(data.id);
+        stickers.Reset();
+    }, []);
+
+    const allStickers: ICategory = useMemo(() => ({
+        id: -1,
+        name: text.library.collections.allStickers,
+        stickers: stickers.current?.map(sticker => sticker.id) ?? []
+    }), [stickers, stickers.current?.length ?? 0]);
+
+    return stickers.current != null
         ? <div className="catalog-content">
             <Collection
-                collection={{id: -1, name: text.library.collections.allStickers, stickers: stickers.map(sticker => sticker.id)}}
-                stickers={stickers}
+                collection={allStickers}
+                stickers={stickers.current}
                 disallowEdit
                 onAddSticker={live ? onAddSticker : undefined}
+                onEditSticker={!live ? OnEditSticker : undefined}
+                onDeleteSticker={!live ? OnDeleteSticker : undefined}
             />
-            {collections?.map(collection => <Collection
+            {collections.current?.map(collection => <Collection
                 key={collection.id}
                 collection={collection}
-                stickers={stickers}
+                stickers={stickers.current!}
                 disallowEdit={live}
                 onAddSticker={live ? onAddSticker : undefined}
+                onEditSticker={!live ? OnEditSticker : undefined}
+                onDeleteSticker={!live ? OnDeleteSticker : undefined}
             />) ?? <LoadingFallback>{text.catalog.loading.categories}</LoadingFallback>}
         </div> : <LoadingFallback>{text.catalog.loading.stickers}</LoadingFallback>
 }
@@ -96,7 +122,7 @@ export default function Catalog({live, title, desc, onAddSticker}: ICatalogProps
 
             <Search/>
 
-            <Contents live onAddSticker={onAddSticker}/>
+            <Contents live={live} onAddSticker={onAddSticker}/>
         </div>
 
         <AddSticker

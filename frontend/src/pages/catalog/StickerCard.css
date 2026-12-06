@@ -38,6 +38,10 @@
     font-size: 0.75em;
 }
 
+.sticker-card-edit-container {
+    row-gap: 8px;
+}
+
 .sticker-card-add-container {
     display: flex;
     flex-direction: row;
@@ -51,6 +55,6 @@
     justify-content: center;
 }
 
-.sticker-card-add-icon {
+.sticker-card-control-icon {
     margin-right: 5px;
 }

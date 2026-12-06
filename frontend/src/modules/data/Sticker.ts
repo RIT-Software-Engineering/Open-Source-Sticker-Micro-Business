@@ -1,7 +1,11 @@
+import type { TypeSplat } from "../Types";
 import { RandomPick } from "../Utility";
 import type { ITag } from "./Tag";
 
-type IStickerBase = {
+/**
+ * Represents a sticker
+ */
+export type ISticker = {
     /** The name of the sticker */
     name           : string;
     /** A description of the sticker */
@@ -12,31 +16,17 @@ type IStickerBase = {
     physicalHeight : number;
     /** The border thickness of the sticker */
     borderThickness: number;
-}
-
-/**
- * Represents a client-only sticker
- */
-export type ILocalSticker = {
-    /** The design of the sticker */
-    design        : File;
-    /** The tags for the sticker */
-    tags          : string[];
-} & IStickerBase;
-
-/**
- * Represents a sticker
- */
-export type ISticker = {
     /** The id of the sticker */
-    id            : number;
+    id             : number;
     /** A url that points to the sticker image */
-    designPath    : string;
+    designPath     : string;
     /** Tags for the sticker */
-    tags          : ITag[];
+    tags           : ITag[];
     /** Is the sticker visible? */
-    displayed     : boolean;
-} & IStickerBase;
+    displayed      : boolean;
+};
+
+export type ILocalSticker = TypeSplat<ISticker, {designPath: File | ISticker["designPath"]}>;
 
 /**
  * Represents a sticker instance
@@ -74,17 +64,17 @@ export function GetExampleSticker(base: Partial<Readonly<ISticker>> = {}): IStic
 
 /**
  * Get an empty sticker
- * 
- * @param [id=-1] The id of the sticker, defaults to -1 (ie. invalid)
  */
 export function GetEmptySticker(): ILocalSticker {
     return {
-        design: new File([], ""),
+        designPath: new File([], ""),
         name: "",
         description: "",
         physicalHeight: 0,
         physicalWidth: 0,
         borderThickness: 0,
-        tags: []
+        tags: [],
+        displayed: true,
+        id: -1
     };
 }

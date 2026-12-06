@@ -16,7 +16,7 @@ type IState = {
     file: File;
     /** The url of the file selected */
     url?: string | undefined;
-}
+} | string;
 
 /** Base customized input props */
 type IFilePickerProps = {
@@ -37,7 +37,8 @@ type IFilePickerProps = {
     /** Is this input required? */
     required?    : boolean        | undefined;
     /** The default value of the picker */
-    defaultValue?: File           | undefined;
+    defaultValue?: string | File  | undefined;
+    /** The max file size allowed */
     maxFileSize? : number         | undefined;
 } & IControllableFlags;
 
@@ -54,7 +55,12 @@ export default function FilePicker({maxFileSize, errorColor, defaultValue, eleme
     const interacted = useRef<boolean>(false);
 
     /** The data of the picker */
-    const [file, _setFile] = useState<IState | null>(defaultValue == null || defaultValue.name.length == 0 ? null : {file: defaultValue, url: URL.createObjectURL(defaultValue)});
+    const [file, _setFile] = useState<IState | null>(typeof defaultValue == "string"
+        ? defaultValue
+        : defaultValue == null || defaultValue.name.length == 0
+            ? null
+            : {file: defaultValue, url: URL.createObjectURL(defaultValue)}
+    );
     /** Set the data of the picker */
     const setFile = useCallback((value: File | null) => {
         if(value == null) {
@@ -138,15 +144,18 @@ export default function FilePicker({maxFileSize, errorColor, defaultValue, eleme
     return <label htmlFor="file-input" className="generic-file-input-label" style={{backgroundColor: colors.FindPalatte(back ?? colors.neutral).Lightest(), borderColor: back ?? colors.neutral}} onMouseEnter={OnEnter} onMouseLeave={OnLeave}>
         {file != null
             ? <div className="generic-file-input-container">
-                {file.url != null
-                    ? <img src={file.url} className="generic-file-input-preview"/>
+                {typeof file == "string" || file.url != null
+                    ? <img src={typeof file == "string" ? file : file.url} className="generic-file-input-preview"/>
                     : <></>
                 }
 
                 <div className="generic-file-input-desc">
-                    {file.file.name}
-                    <br/>
-                    {FormatAsBytes(file.file.size)}
+                    {typeof file != "string" ? <>
+                            {file.file.name}
+                            <br/>
+                            {FormatAsBytes(file.file.size)}
+                        </> : <></>
+                    }
                     <div className="generic-file-input-controls">
                         <Button className="generic-file-input-control" color={colors.primary} inverted size="none" onClick={() => inputRef.current?.click()}>
                             {text.components.filePicker.replace}

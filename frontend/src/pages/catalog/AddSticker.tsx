@@ -8,7 +8,7 @@ import useText, { Capitalize, TemplateText } from "../../modules/Text";
 import Input from "../../components/control/Input";
 import { useColors } from "../../modules/Colors";
 import Button from "../../components/control/Button";
-import { GetEmptySticker, type ILocalSticker } from "../../modules/data/Sticker";
+import { GetEmptySticker, type ILocalSticker, type ISticker } from "../../modules/data/Sticker";
 import { useUser } from "../../modules/User";
 import { GetSystemUnits, GetUnitSystems, NATIVE_SYSTEM } from "../../modules/Units";
 import Select from "../../components/control/Select";
@@ -18,15 +18,22 @@ import TagAdder from "./TagAdder";
 import { BYTE_MARGINS } from "../../modules/Format";
 
 export interface IAddListingProps {
-    open    : boolean;
-    onCancel: Callback;
-    onSubmit: StateRef<ILocalSticker>;
+    /** The default value of the add listing */
+    deft?      : ISticker | undefined;
+    /** Is the modal open */
+    open       : boolean;
+    /** What to do when the creation is cancelled */
+    onCancel?  : Callback | undefined;
+    /** What to do when the details are submitted */
+    onSubmit?  : StateRef<ILocalSticker> | undefined;
+    /** The text to show on the submit button */
+    submitText?: string | undefined;
 }
 
 /**
  * Add sticker modal
  */
-export default function AddSticker({open, onCancel, onSubmit}: IAddListingProps): ReactElement {
+export default function AddSticker({deft, open, onCancel, onSubmit, submitText}: IAddListingProps): ReactElement {
     const text = useText();
     const user = useUser();
     const colors = useColors();
@@ -35,18 +42,20 @@ export default function AddSticker({open, onCancel, onSubmit}: IAddListingProps)
     const positiveValidator = usePositiveValidator();
 
     /** The sticker to be added */
-    const [sticker, setSticker] = useState<ILocalSticker>(GetEmptySticker());
+    const [sticker, setSticker] = useState<ILocalSticker>(deft ?? GetEmptySticker());
 
     /** Is the sticker data valid? */
     const isValid = useMemo(() => sticker.name.length > 0 &&
         sticker.physicalHeight > 0 &&
         sticker.physicalWidth > 0 &&
-        sticker.design.name.length > 0
+        (typeof sticker.designPath == "string"
+            ? sticker.designPath.length
+            : sticker.designPath.name.length) > 0
     , [sticker]);
 
     /** What to do when the sticker is submitted */
     const OnSubmit = useCallback(() => {
-        if(!isValid) return;
+        if(!isValid || onSubmit == null) return;
         onSubmit(sticker);
     }, [onSubmit, sticker]);
 
@@ -73,9 +82,9 @@ export default function AddSticker({open, onCancel, onSubmit}: IAddListingProps)
                 }}
                 dropMsg={text.catalog.addSticker.fileDesc}
                 required
-                onEnter={design => setSticker({...sticker, design})}
-                onClear={() => setSticker({...sticker, design: new File([], "")})}
-                defaultValue={sticker.design}
+                onEnter={design => setSticker({...sticker, designPath: design})}
+                onClear={() => setSticker({...sticker, designPath: new File([], "")})}
+                defaultValue={sticker.designPath}
                 maxFileSize={10 * BYTE_MARGINS.MiB}
             />
         </div>
@@ -181,7 +190,7 @@ export default function AddSticker({open, onCancel, onSubmit}: IAddListingProps)
             </Button>
 
             <Button color={colors.primary} disabled={!isValid} type="submit" id="add-sticker-create" onClick={OnSubmit}>
-                {text.generic.create}
+                {submitText ?? text.generic.create}
             </Button>
         </div>
     </ReactModal>

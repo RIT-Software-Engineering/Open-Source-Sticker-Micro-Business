@@ -9,12 +9,13 @@ import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useColors } from "../../modules/Colors";
 import type { StateRef } from "../../Types";
 import useConfig from "../../config";
+import type { ITag } from "../../modules/data/Tag";
 
 export interface ITagAdderProps {
     /** The current tags */
-    tags       : string[];
+    tags   : ITag[];
     /** How to set tags */
-    setTags: StateRef<string[]>;
+    setTags: StateRef<ITag[]>;
 }
 
 /**
@@ -33,15 +34,15 @@ export default function TagAdder({tags, setTags}: ITagAdderProps): ReactElement 
 
     /** What to do when a tag is added */
     const OnAddTag = useCallback((tag: string) => {
-        if(!tags.includes(tag)) {
-            setTags([...tags, tag]);
+        if(!tags.some(query => query.name == tag)) {
+            setTags([...tags, {id: -1, name: tag}]);
         }
     }, [tags]);
 
     /** What to do when a tag is removed */
     const OnRemoveTag = useCallback((tag: string) => {
-        if(tags.includes(tag)) {
-            setTags(tags.filter(query => query != tag));
+        if(tags.some(query => query.name == tag)) {
+            setTags(tags.filter(query => query.name != tag));
         }
     }, [tags]);
 
@@ -81,9 +82,9 @@ export default function TagAdder({tags, setTags}: ITagAdderProps): ReactElement 
             {tags.length > 0
                 ? <div className="tag-adder-control-wrapper hbox">
                     {tags.map(tag => <Tag
-                        key={tag}
-                        name={tag}
-                        onClick={() => OnRemoveTag(tag)}
+                        key={tag.name}
+                        name={tag.name}
+                        onClick={() => OnRemoveTag(tag.name)}
                         color={colors.primary}
                     />)}
                 </div> : <></>

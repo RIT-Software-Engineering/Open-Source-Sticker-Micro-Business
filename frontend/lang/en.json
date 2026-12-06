@@ -18,7 +18,10 @@
             "badLength": "Please enter a value",
             "badNumber": "Please enter a valid number",
             "needsPositive": "Please enter a positive number"
-        }
+        },
+        "edit": "Edit",
+        "delete": "Delete",
+        "update": "Update"
     },
     "components": {
         "filePicker": {
