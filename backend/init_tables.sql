@@ -78,7 +78,6 @@ CREATE TABLE IF NOT EXISTS `PlacedOrder` (
     `customerId` INT,
     `placementTimestamp` TIMESTAMP(6),
     `status` ENUM('submitted', 'accepted', 'denied', 'in progress', 'printed', 'shipped', 'canceled'),
-    `addressJSON` LONGTEXT,
     `note` VARCHAR(255),
     `address` LONGTEXT,
     PRIMARY KEY (`id`),
