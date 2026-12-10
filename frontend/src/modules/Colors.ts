@@ -128,53 +128,53 @@ class Palatte {
 }
 
 const primaryPalatte = new Palatte([
-    "#EDEDFD",
-    "#C8C9F9",
-    "#8A8BF1",
-    "#6D6FEE",
-    "#484BEA",
-    "#2427E5",
-    "#181BC9"
-], 2);
+    "var(--primary50)",
+    "var(--primary75)",
+    "var(--primary100)",
+    "var(--primary200)",
+    "var(--primary)",
+    "var(--primary400)",
+    "var(--primary500)"
+], 4);
 
 const secondaryPalatte = new Palatte([
-    "#FFEBC2",
-    "#FFE4AD",
-    "#FFCF70",
-    "#FFC247",
-    "#FFB41F",
-    "#F5A300",
-    "#CC8800"
+    "var(--secondary50)",
+    "var(--secondary75)",
+    "var(--secondary)",
+    "var(--secondary200)",
+    "var(--secondary300)",
+    "var(--secondary400)",
+    "var(--secondary500)"
 ], 2);
 
 const neutralPalatte = new Palatte([
-    "#EFF2F3",
-    "#BECACF",
-    "#A3B4BC",
-    "#7B939F",
-    "#607D8B",
-    "#435861",
-    "#3B4C55"
+    "var(--neutral50)",
+    "var(--neutral75)",
+    "var(--neutral)",
+    "var(--neutral200)",
+    "var(--neutral300)",
+    "var(--neutral400)",
+    "var(--neutral500)"
 ], 2);
 
 const successPalatte = new Palatte([
-    "#EDF7EE",
-    "#B6DEB7",
-    "#97D19A",
-    "#6ABD6E",
-    "#4CAF50",
-    "#357A38",
-    "#2E6B31"
+    "var(--success50)",
+    "var(--success75)",
+    "var(--success100)",
+    "var(--success)",
+    "var(--success300)",
+    "var(--success400)",
+    "var(--success500)"
 ], 3);
 
 const errorPalatte = new Palatte([
-    "#FBF0EF",
-    "#F3D3CE",
-    "#EBB6AD",
-    "#DF8B7C",
-    "#D35F4A",
-    "#B5402C",
-    "#943524"
+    "var(--error50)",
+    "var(--error75)",
+    "var(--error100)",
+    "var(--error200)",
+    "var(--error)",
+    "var(--error400)",
+    "var(--error500)"
 ], 4);
 
 function FindPalatte(value: string): Palatte {

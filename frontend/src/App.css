@@ -4,10 +4,46 @@
 }
 
 :root {
+    /* COLOR VARIABLES */
     --light: #ffffff;
     --dark: #000000;
-    --primary: #8A8BF1;
+    --primary50: #EDEDFD;
+    --primary75: #C8C9F9;
+    --primary100: #8A8BF1;
+    --primary200: #6D6FEE;
+    --primary: #484BEA;
+    --primary400: #2427E5;
+    --primary500: #181BC9;
+    --secondary50: #FFEBC2;
+    --secondary75: #FFE4AD;
     --secondary: #FFCF70;
+    --secondary200: #FFC247;
+    --secondary300: #FFB41F;
+    --secondary400: #F5A300;
+    --secondary500: #C80;
+    --neutral50: #EFF2F3;
+    --neutral75: #BECACF;
+    --neutral: #A3B4BC;
+    --neutral200: #7B939F;
+    --neutral300: #607D8B;
+    --neutral400: #435861;
+    --neutral500: #3B4C55;
+    --success50: #EDF7EE;
+    --success75: #B6DEB7;
+    --success100: #97D19A;
+    --success: #68BD6E;
+    --success300: #4CAF50;
+    --success400: #357A38;
+    --success500: #2E6B31;
+    --error50: #FBF0EF; /* This section not to be confused with error codes */
+    --error75: #F3D3CE;
+    --error100: #EBB6AD;
+    --error200: #DF8B7C;
+    --error: #D35F4A;
+    --error400: #B5402C;
+    --error500: #943524;
+
+    /* BORDER VARIABLES */
     --border-radius: 4px;
     --border-width: 2px;
 }
