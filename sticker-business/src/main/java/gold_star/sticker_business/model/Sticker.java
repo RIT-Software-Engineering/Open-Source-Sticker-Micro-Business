@@ -13,7 +13,6 @@ public class Sticker {
   private final double physicalHeight;
   private final double borderThickness;
   private final Set<Tag> tags;
-  private final Category category;
 
   public Sticker(
       int id,
@@ -23,8 +22,7 @@ public class Sticker {
       double physicalWidth,
       double physicalHeight,
       double borderThickness,
-      Set<Tag> tags,
-      Category category) {
+      Set<Tag> tags) {
     this.id = id;
     this.name = name;
     this.design = design;
@@ -33,7 +31,6 @@ public class Sticker {
     this.physicalHeight = physicalHeight;
     this.borderThickness = borderThickness;
     this.tags = tags;
-    this.category = category;
   }
 
   public int getId() {
@@ -68,10 +65,6 @@ public class Sticker {
     return tags;
   }
 
-  public Category getCategory() {
-    return category;
-  }
-
   @Override
   public boolean equals(Object object) {
     if (this == object) {
@@ -86,22 +79,14 @@ public class Sticker {
         && Double.compare(borderThickness, sticker.borderThickness) == 0
         && Objects.equals(name, sticker.name)
         && Objects.equals(design, sticker.design)
-        && Objects.equals(tags, sticker.tags)
-        && Objects.equals(category, sticker.category);
+        && Objects.equals(cutOutline, sticker.cutOutline)
+        && Objects.equals(tags, sticker.tags);
   }
 
   @Override
   public int hashCode() {
     return Objects.hash(
-        id,
-        name,
-        design,
-        cutOutline,
-        physicalWidth,
-        physicalHeight,
-        borderThickness,
-        tags,
-        category);
+        id, name, design, cutOutline, physicalWidth, physicalHeight, borderThickness, tags);
   }
 
   @Override
@@ -126,8 +111,6 @@ public class Sticker {
         + borderThickness
         + ", tags="
         + tags
-        + ", category="
-        + category
         + '}';
   }
 }

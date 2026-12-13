@@ -3,17 +3,17 @@ package gold_star.sticker_business.model;
 import java.util.Objects;
 
 public class Account {
-  private final Long id;
+  private final String id;
   private final String email;
   private final Permission role;
 
-  public Account(Long id, String email, Permission role) {
+  public Account(String id, String email, Permission role) {
     this.id = id;
     this.email = email;
     this.role = role;
   }
 
-  public Long getId() {
+  public String getId() {
     return id;
   }
 

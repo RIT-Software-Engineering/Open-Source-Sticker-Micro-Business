@@ -7,14 +7,14 @@ import java.util.Objects;
 public class Order {
 
   private final int id;
-  private final int customerId;
+  private final String customerId;
   private final Timestamp placementTimestamp;
   private final OrderStatus status;
   private final List<OrderItem> items;
 
   public Order(
       int id,
-      int customerId,
+      String customerId,
       Timestamp placementTimestamp,
       OrderStatus status,
       List<OrderItem> items) {
@@ -29,7 +29,7 @@ public class Order {
     return id;
   }
 
-  public int getCustomerId() {
+  public String getCustomerId() {
     return customerId;
   }
 
@@ -54,7 +54,7 @@ public class Order {
       return false;
     }
     return id == order.id
-        && customerId == order.customerId
+        && Objects.equals(customerId, order.customerId)
         && Objects.equals(placementTimestamp, order.placementTimestamp)
         && status == order.status
         && Objects.equals(items, order.items);
