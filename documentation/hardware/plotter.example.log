@@ -1,13 +1,13 @@
 ﻿**********************
 Windows PowerShell transcript start
-Start time: 20261121204231
+Start time: 20261220141743
 Configuration Name: 
-Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\plotter-pen-test.ps1 -Port COM3 -Pen 1
-Process ID: 14116
-PSVersion: 5.1.26100.9818
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\plotter-initial-test.ps1 -Port COM3 -Pen 1
+Process ID: 34872
+PSVersion: 5.1.26100.10248
 PSEdition: Desktop
-PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
-BuildVersion: 10.0.26100.9818
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
 CLRVersion: 4.0.30319.42000
 WSManStackVersion: 3.0
 PSRemotingProtocolVersion: 2.3
@@ -27,7 +27,7 @@ Log mode: rewrite
 -> OA;                    Question: where is the pen right now?
 	<- 0,7840,0       pen at 0 mm right, 196 mm up; pen up
 -> OT;                    Question: what type of pen carousel is installed, and which slots hold pens?
-	<- 1,7            carousel type 1; pens in slots: 1, 2, 3
+	<- 1,129          carousel type 1; pens in slots: 1, 8
 
 == Step 1 of 9: Slow the pen to 10 cm per second so old pens lay down more ink
 -> VS10;                  Slow the pen to 10 cm per second so old pens lay down more ink
@@ -92,5 +92,5 @@ Log mode: rewrite
 == Done
 **********************
 Windows PowerShell transcript end
-End time: 20261121204246
+End time: 20261220141751
 **********************

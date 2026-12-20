@@ -1,12 +1,30 @@
 # ======================================================================
-# PLOTTER PEN TEST (HP 7550A over RS-232)
-# Draws a 10 cm L-shape one command at a time. After each command it asks
-# the plotter whether that caused an error and where the pen is, and it
-# stops at the first command the plotter doesn't get past.
+# PLOTTER TEST (HP 7550A over RS-232)
+# This script is the initial script our team used to establish communication
+# with our pen plotter. It draws a 10 cm L-shape one command at a time. After
+# each command it asks the plotter whether that caused an error and where the
+# pen is, and it stops at the first command the plotter doesn't get past.
 #
 # This script was written by Claude Opus 5.5, a large language model made
 # by Anthropic.
 # ======================================================================
+#
+# HOW TO RUN (from this folder)
+#   powershell -ExecutionPolicy Bypass -File .\plotter-initial-test.ps1 -Port COM3 -Pen 1
+#     -Port       REQUIRED: serial port of the USB-serial adapter
+#     -Pen        carousel slot of the pen to draw with, 1-8 (default 1)
+#     -AppendLog  keep earlier runs in the log (see READING THE OUTPUT)
+#
+#   Finding your port: COM3 is only what Windows assigned on the laptop this
+#   was tested on; yours may differ, and can change with a different USB
+#   port. Check Device Manager > Ports (COM & LPT), or run
+#   [System.IO.Ports.SerialPort]::GetPortNames() with the adapter plugged
+#   in and again unplugged.
+#
+#   During the run: the script asks you to put one sheet in the single-sheet
+#   feeder and press LOAD/UNLOAD, and waits up to 60 s. The plotter ignores
+#   all drawing commands until a sheet is loaded. The run ends by ejecting
+#   the sheet.
 #
 # SETTINGS THAT WORK
 #   Plotter front panel (interface menus, Level 2):
@@ -34,28 +52,11 @@
 #   Cable: laptop USB -> USB-serial adapter (the black one)
 #          -> null-modem cable (the grey one) -> plotter COMPUTER/MODEM port
 #
-# HOW TO RUN (from this folder)
-#   powershell -ExecutionPolicy Bypass -File .\plotter-pen-test.ps1 -Port COM3 -Pen 1
-#     -Port       serial port of the USB-serial adapter (default COM3)
-#     -Pen        carousel slot of the pen to draw with, 1-8 (default 1)
-#     -AppendLog  keep earlier runs in the log (see READING THE OUTPUT)
-#
-#   Finding your port: COM3 is only what Windows assigned on the laptop this
-#   was tested on; yours may differ, and can change with a different USB
-#   port. Check Device Manager > Ports (COM & LPT), or run
-#   [System.IO.Ports.SerialPort]::GetPortNames() with the adapter plugged
-#   in and again unplugged.
-#
-#   During the run: the script asks you to put one sheet in the single-sheet
-#   feeder and press LOAD/UNLOAD, and waits up to 60 s. The plotter ignores
-#   all drawing commands until a sheet is loaded. The run ends by ejecting
-#   the sheet.
-#
 # READING THE OUTPUT
 #   ->  what the computer sent, and what it means
 #   <-  what the plotter answered, and what that means (indented with a tab)
 #
-#   Each run is also saved to plotter-log.txt in this folder. By default the
+#   Each run is also saved to plotter.log in this folder. By default the
 #   log is REWRITTEN on every run, so it only holds the last run. This
 #   default was chosen deliberately: we don't expect to need the output of
 #   previous runs. With -AppendLog, earlier runs are kept, newest at the top.
@@ -73,12 +74,14 @@
 #   - USB-serial adapter unplugged mid-run. Tested during the 60 s paper
 #     wait (2026-11-21); not yet tried during the drawing steps.
 #
-# KNOWN ISSUES
+# KNOWN ISSUES ON OUR PLOTTER
 #   - AUTO FEED does not work (2026-11-21): with it on and paper in the
 #     media tray, the display shows PAPER LOAD FAILED, even after reseating
 #     the paper and retrying. Likely hardened feed rollers, a common fault
 #     on old 7550As. Use manual feed until it is fixed.
 #   - The pens are dry: lines are faint even at maximum force (FS 8).
+#
+# LIMITATIONS WITH THIS SCRIPT
 #   - With HANDSHAKE NONE the plotter can't tell the PC to pause, so large
 #     jobs will need pacing to avoid overflowing its 1024-byte input memory.
 #   - Losing the plotter mid-run is not detected. If the plotter is switched
@@ -95,9 +98,11 @@
 # ARGUMENTS
 # ----------------------------------------------------------------------
 # param() must be the first statement in a PowerShell script (only
-# comments may come before it). All arguments are optional.
+# comments may come before it). Only -Port is required: it differs between
+# computers, so PowerShell asks for it if it isn't given.
 param(
-    [string]$Port = "COM3",     # serial port of the USB-serial adapter, default to COM3 if argument not given
+    [Parameter(Mandatory)]
+    [string]$Port,              # serial port of the USB-serial adapter, e.g. COM3
     [ValidateRange(1, 8)]       # the carousel has 8 slots; reject anything else
     [int]$Pen = 1,              # carousel slot of the pen to draw with, default to 1 if argument not given
     [switch]$AppendLog          # keep earlier runs in the log (newest first); default is to rewrite it
@@ -116,7 +121,7 @@ $PenName  = if ($PenNames.ContainsKey($Pen)) { $PenNames[$Pen] } else { "slot $P
 $ForceCmd  = "FS8,$Pen;"
 $SelectCmd = "SP$Pen;"
 
-# Record everything this script prints to plotter-log.txt, next to the
+# Record everything this script prints to plotter.log, next to the
 # script.
 #
 # Default: REWRITE the log on every run. This was an explicit choice: we
@@ -129,7 +134,7 @@ $SelectCmd = "SP$Pen;"
 # the script finishes (see Close-Log). The whole run is wrapped in
 # try/finally (see the bottom of this file), so the log is also closed
 # and cleaned up when a run is stopped with Ctrl+C.
-$LogFile = Join-Path $PSScriptRoot "plotter-log.txt"
+$LogFile = Join-Path $PSScriptRoot "plotter.log"
 if ($AppendLog) {
     $RunLog = Join-Path ([System.IO.Path]::GetTempPath()) "plotter-run-$PID.txt"
 } else {
@@ -202,14 +207,16 @@ try {
         $why = (Get-RootError $_).Message
         $available = [System.IO.Ports.SerialPort]::GetPortNames() | Sort-Object
         $list = if ($available) { $available -join ", " } else { "none" }
-        Write-Host ""
-        Write-Host "STOPPED: couldn't open $Port."
-        Write-Host "   Windows says: $why"
-        Write-Host "   Serial ports on this computer right now: $list"
-        Write-Host "   Check that:"
-        Write-Host "     - the USB-serial adapter is plugged into the laptop"
-        Write-Host "     - -Port matches the adapter's port (see 'Finding your port' at the top)"
-        Write-Host "     - no other program (another PowerShell window, a terminal app) has the port open"
+        Write-Host @"
+
+STOPPED: couldn't open $Port.
+   Windows says: $why
+   Serial ports on this computer right now: $list
+   Check that:
+     - the USB-serial adapter is plugged into the laptop
+     - -Port matches the adapter's port (see 'Finding your port' at the top)
+     - no other program (another PowerShell window, a terminal app) has the port open
+"@
         exit 1
     }
 
@@ -416,19 +423,15 @@ try {
         Ask "$esc.E" 3 | Out-Null
     }
 
-    # End the script with the given code (0 = success, 1 = failure). The
-    # finally block at the bottom of this file closes the port and the log.
-    function Finish($exitCode) {
-        exit $exitCode
-    }
-
     # Called when the port disappears in the middle of a run.
     function ConnectionLost($why) {
-        Write-Host ""
-        Write-Host "STOPPED: lost the connection to $Port."
-        Write-Host "   Windows says: $why"
-        Write-Host "   Was the USB-serial adapter unplugged? Plug it back in and run again."
-        Finish 1
+        Write-Host @"
+
+STOPPED: lost the connection to $Port.
+   Windows says: $why
+   Was the USB-serial adapter unplugged? Plug it back in and run again.
+"@
+        exit 1
     }
 
     # ----------------------------------------------------------------------
@@ -444,15 +447,17 @@ try {
     # so silence here means nothing is listening.
     $alive = Ask "$esc.B" 3
     if ($null -eq $alive) {
-        Write-Host ""
-        Write-Host "STOPPED: $Port opened, but the plotter isn't answering."
-        Write-Host "   Check that:"
-        Write-Host "     - the plotter is switched on"
-        Write-Host "     - the null-modem cable is connected at both ends (adapter, and the"
-        Write-Host "       plotter's COMPUTER/MODEM port, not TERMINAL)"
-        Write-Host "     - -Port is the adapter the plotter is cabled to"
-        Write-Host "     - the plotter's serial settings match SETTINGS THAT WORK at the top"
-        Finish 1
+        Write-Host @"
+
+STOPPED: $Port opened, but the plotter isn't answering.
+   Check that:
+     - the plotter is switched on
+     - the null-modem cable is connected at both ends (adapter, and the
+       plotter's COMPUTER/MODEM port, not TERMINAL)
+     - -Port is the adapter the plotter is cabled to
+     - the plotter's serial settings match SETTINGS THAT WORK at the top
+"@
+        exit 1
     }
 
     # Leftover-commands check. A run that was stopped early (Ctrl+C, adapter
@@ -462,12 +467,14 @@ try {
     # OUTPUT REQUEST" and the script reads the wrong answers. At the start of
     # a clean run the input memory is empty (all 1024 bytes free).
     if (($alive -notmatch '^\s*\d+\s*$') -or ([int]$alive -lt 1024)) {
-        Write-Host ""
-        Write-Host "STOPPED: the plotter still has commands left over from an earlier run"
-        Write-Host "   (free input memory: $alive of 1024). Clear them first, then run again:"
-        Write-Host "     - press CLEAR on the plotter's front panel and confirm, or"
-        Write-Host "     - switch the plotter off and on."
-        Finish 1
+        Write-Host @"
+
+STOPPED: the plotter still has commands left over from an earlier run
+   (free input memory: $alive of 1024). Clear them first, then run again:
+     - press CLEAR on the plotter's front panel and confirm, or
+     - switch the plotter off and on.
+"@
+        exit 1
     }
 
     Send "IN;"
@@ -479,10 +486,12 @@ try {
         # The question is still queued in the plotter, so its answer will
         # arrive by itself as soon as a sheet is loaded. Wait for it rather
         # than asking again.
-        Write-Host ""
-        Write-Host "   No sheet in the plotter yet."
-        Write-Host "   Put a sheet in the single-sheet feeder and press LOAD/UNLOAD now."
-        Write-Host "   Waiting up to 60 s..."
+        Write-Host @"
+
+   No sheet in the plotter yet.
+   Put a sheet in the single-sheet feeder and press LOAD/UNLOAD now.
+   Waiting up to 60 s...
+"@
         $serial.ReadTimeout = 60000
         try {
             $id = $serial.ReadTo("`r")
@@ -495,14 +504,16 @@ try {
         $serial.ReadTimeout = 10000
     }
     if ($null -eq $id) {
-        Write-Host "STOPPED: the plotter didn't identify itself, so nothing else will work."
-        Write-Host "Most likely no sheet got loaded. Check that:"
-        Write-Host "  - you pressed LOAD/UNLOAD on the plotter"
-        Write-Host "  - AUTO FEED is OFF (no asterisk under the AUTO FEED key); auto feed"
-        Write-Host "    is currently broken, see KNOWN ISSUES at the top of this script"
-        Write-Host "  - the display doesn't say PAPER LOAD FAILED"
+        Write-Host @"
+STOPPED: the plotter didn't identify itself, so nothing else will work.
+Most likely no sheet got loaded. Check that:
+  - you pressed LOAD/UNLOAD on the plotter
+  - AUTO FEED is OFF (no asterisk under the AUTO FEED key); auto feed
+    is currently broken, see KNOWN ISSUES at the top of this script
+  - the display doesn't say PAPER LOAD FAILED
+"@
         StatusChecks
-        Finish 1
+        exit 1
     }
 
     # A few questions to record the plotter's starting state in the log.
@@ -521,7 +532,7 @@ try {
             Write-Host ""
             Write-Host "STOPPED: slot $Pen has no pen in it (the plotter reports pens in slots: $list)."
             Write-Host "Put a pen in slot $Pen, or run again with -Pen set to a filled slot."
-            Finish 1
+            exit 1
         }
     } else {
         Write-Host ""
@@ -570,7 +581,7 @@ try {
             Write-Host "STUCK at step ${n}: the plotter never finished '$cmd' ($($Meaning[$cmd]))."
             Write-Host "Check the plotter's display and whether the pen moved."
             StatusChecks
-            Finish 1
+            exit 1
         }
 
         # Where the pen ended up, to confirm the step did what we expected.
@@ -579,7 +590,7 @@ try {
 
     Write-Host ""
     Write-Host "== Done"
-    Finish 0
+    exit 0
 } finally {
     # $serial is empty if the script stopped before creating it. Closing
     # can fail if the adapter was unplugged; nothing to do about it.
