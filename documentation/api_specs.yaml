@@ -255,6 +255,7 @@ components:
       example:
         id: 20
         price: 10.0
+        svgPath: "./sticker-sheets/20/sheet.svg"
         pdfPath: "./sticker-sheets/20/sheet.pdf"
         hpglPath: "./sticker-sheets/20/sheet.hpgl"
         width: 4.0
@@ -267,6 +268,9 @@ components:
           type: number
           format: double
           description: The price of the sticker sheet in USD.
+        svgPath:
+          type: string
+          description: The path to the SVG file of the sticker sheet.
         pdfPath:
           type: string
           description: The path to the PDF file of the sticker sheet.
@@ -970,5 +974,74 @@ paths:
                       pdfPath: "./sticker-sheets/20/sheet.pdf"
                       width: 4.0
                       height: 8.0
+
+  /svg/{stickerSheetId}:
+    parameters:
+      - in: path
+        name: stickerSheetId
+        required: true
+        description: ID of the sticker sheet.
+        schema:
+          type: integer
+          format: int32
+        example: 20
+    get:
+      summary: Get the SVG file of the sticker sheet associated with that ID.
+      responses:
+        "200":
+          description: The SVG file of the requested sticker sheet.
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Sticker sheet or its SVG file not found.
+
+  /pdf/{stickerSheetId}:
+    parameters:
+      - in: path
+        name: stickerSheetId
+        required: true
+        description: ID of the sticker sheet.
+        schema:
+          type: integer
+          format: int32
+        example: 20
+    get:
+      summary: Get the PDF file of the sticker sheet associated with that ID.
+      responses:
+        "200":
+          description: The PDF file of the requested sticker sheet.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Sticker sheet or its PDF file not found.
+
+  /hpgl/{stickerSheetId}:
+    parameters:
+      - in: path
+        name: stickerSheetId
+        required: true
+        description: ID of the sticker sheet.
+        schema:
+          type: integer
+          format: int32
+        example: 20
+    get:
+      summary: Get the HPGL file of the sticker sheet associated with that ID.
+      responses:
+        "200":
+          description: The HPGL file of the requested sticker sheet.
+          content:
+            application/vnd.hp-HPGL:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Sticker sheet or its HPGL file not found.
 
 # Copilot generated most of the examples for the endpoints above. The examples are based on the schema definitions provided in the components section.
