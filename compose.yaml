@@ -16,8 +16,11 @@ services:
   database:
     image: mysql:8.4
     env_file: .env
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./backend/init_tables.sql:/docker-entrypoint-initdb.d/1-init_tables.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 5s
