@@ -46,23 +46,28 @@ components:
         name:
           type: string
 
-    Category:
+    Collection:
       type: object
       example:
         id: 1
         name: "animals"
-        stickers: []
+        description: "Stickers of cute animals."
+        stickerIds: []
       properties:
         id:
           type: integer
           format: int32
         name:
           type: string
-        stickers:
+        description:
+          type: string
+        stickerIds:
           type: array
           uniqueItems: true
+          description: IDs of the stickers in this collection. A sticker can be in multiple collections.
           items:
-            $ref: "#/components/schemas/Sticker"
+            type: integer
+            format: int32
 
     Cart:
       type: object
@@ -496,24 +501,25 @@ paths:
                     name: "animals"
                 displayed: true
 
-  /categories:
+  /collections:
     get:
-      summary: Get all categories
+      summary: Get all collections.
       responses:
         "200":
-          description: List of all categories.
+          description: List of all collections.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Category"
+                  $ref: "#/components/schemas/Collection"
               example:
                 - id: 1
                   name: "animals"
-                  stickers: []
+                  description: "Stickers of cute animals."
+                  stickerIds: []
     post:
-      summary: Create a category.
+      summary: Create a collection.
       requestBody:
         required: true
         content:
@@ -523,45 +529,53 @@ paths:
               properties:
                 name:
                   type: string
+                description:
+                  type: string
             example:
               name: "animals"
+              description: "Stickers of cute animals."
       responses:
         "201":
-          description: The created category.
+          description: The created collection.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Category"
+                $ref: "#/components/schemas/Collection"
               example:
                 id: 1
                 name: "animals"
-                stickers: []
+                description: "Stickers of cute animals."
+                stickerIds: []
 
-  /categories/{id}:
+  /collections/{id}:
     parameters:
       - in: path
         name: id
         required: true
-        description: ID of the category.
+        description: ID of the collection.
         schema:
           type: integer
           format: int32
         example: 1
     get:
-      summary: Get the category associated with that ID.
+      summary: Get the collection associated with that ID.
       responses:
         "200":
-          description: The requested category.
+          description: The requested collection.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Category"
+                $ref: "#/components/schemas/Collection"
               example:
                 id: 1
                 name: "animals"
-                stickers: []
-    put:
-      summary: Modify an existing category.
+                description: "Stickers of cute animals."
+                stickerIds: []
+        "404":
+          description: Collection not found.
+    patch:
+      summary: Update the name or description of a collection.
+      description: Only the name or description fields can be changed by this endpoint. To modify the stickers in the collection use /collections/{id}/stickers.
       requestBody:
         required: true
         content:
@@ -571,19 +585,94 @@ paths:
               properties:
                 name:
                   type: string
+                description:
+                  type: string
             example:
               name: "nature"
       responses:
         "200":
-          description: The updated category.
+          description: The updated collection.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Category"
+                $ref: "#/components/schemas/Collection"
               example:
                 id: 1
                 name: "nature"
-                stickers: []
+                description: "Stickers of cute animals."
+                stickerIds: []
+        "404":
+          description: Collection not found.
+
+  /collections/{id}/stickers:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        description: ID of the collection.
+        schema:
+          type: integer
+          format: int32
+        example: 1
+    post:
+      summary: Add stickers to a collection.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stickerIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+            example:
+              stickerIds:
+                - 123
+      responses:
+        "200":
+          description: The updated collection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Collection"
+              example:
+                id: 1
+                name: "animals"
+                description: "Stickers of cute animals."
+                stickerIds:
+                  - 123
+        "404":
+          description: Collection or one or more of the stickers not found. No stickers are added.
+
+  /collections/{id}/stickers/{stickerId}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        description: ID of the collection.
+        schema:
+          type: integer
+          format: int32
+        example: 1
+      - in: path
+        name: stickerId
+        required: true
+        description: ID of the sticker.
+        schema:
+          type: integer
+          format: int32
+        example: 123
+    delete:
+      summary: Remove a sticker from a collection.
+      description: This does not delete the sticker itself.
+      responses:
+        "204":
+          description: Sticker removed from the collection.
+        "404":
+          description: Collection not found, or the sticker is not in the collection.
 
   /staging-area:
     get:
